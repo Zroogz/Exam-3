@@ -25,11 +25,22 @@ const showRecipeList = recipes => {
 	recipes?.forEach(({id, title, image, prepTime, difficulty}) => {
 		const recipeItem = document.createElement("div")
 		recipeItem.className = "recipe-item"
-		recipeItem.innerHTML = `
-			<img src="${image}" alt="${title}">
-			<h2>${title}</h2>
-			<p><strong>Prep Time:</strong> ${prepTime} mins | <strong>Difficulty:</strong> ${difficulty}</p>
-		`
+
+		const img = document.createElement("img")
+		img.src = image
+		img.alt = title
+
+		const h2 = document.createElement("h2")
+		h2.textContent = title
+
+		const p = document.createElement("p")
+		const prepStrong = document.createElement("strong")
+		prepStrong.textContent = "Prep Time:"
+		const diffStrong = document.createElement("strong")
+		diffStrong.textContent = "Difficulty:"
+		p.append(prepStrong, ` ${prepTime} mins | `, diffStrong, ` ${difficulty}`)
+
+		recipeItem.append(img, h2, p)
 		recipeItem.onclick = () => showRecipeDetails(id)
 		recipeList.appendChild(recipeItem)
 	})
