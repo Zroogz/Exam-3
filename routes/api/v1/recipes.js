@@ -1,31 +1,17 @@
 const express = require('express')
 const router = express.Router()
-
-// FIXED PATH — this is the correct location
-const recipes = require('../../../data/recipes.json')
+const recipeStore = require('../../../utils/recipeStore')
 
 router.get('/', (req, res) => {
-    const recipesResult = recipes.map(r => ({
-        id: r.id,
-        title: r.title,
-        image: r.image,
-        prepTime: r.prepTime,
-        difficulty: r.difficulty
-    }))
-    res.json(recipesResult)
+    res.json(recipeStore.getAll())
 })
 
 router.post('/recipe/add', (req, res) => {
-    const newRecipe = req.body
-    newRecipe.id = recipes.length + 1
-    recipes.push(newRecipe)
-    const addedRecipe = newRecipe
-    res.json(addedRecipe)
+    res.json(recipeStore.add(req.body))
 })
 
 router.get('/recipe/:id', (req, res) => {
-    const recipeResult = recipes.find(r => r.id == req.params.id)
-    res.json(recipeResult)
+    res.json(recipeStore.findById(req.params.id))
 })
 
 module.exports = router

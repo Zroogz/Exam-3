@@ -11,32 +11,22 @@ const modalElements = {
 	image: document.getElementById('modalImage')
 }
 
-const getRecipes = async () => {
-	const response = await fetch('/api/v1/')
-	return await response.json()
-}
-
-const getRecipe = async id => {
-	const response = await fetch(`/api/v1/recipe/${id}`)
-	return await response.json()
-}
-
 const showRecipeList = recipes => {
 	recipes?.forEach(({id, title, image, prepTime, difficulty}) => {
-		const recipeItem = document.createElement("div")
-		recipeItem.className = "recipe-item"
-		recipeItem.innerHTML = `
-			<img src="${image}" alt="${title}">
-			<h2>${title}</h2>
-			<p><strong>Prep Time:</strong> ${prepTime} mins | <strong>Difficulty:</strong> ${difficulty}</p>
-		`
-		recipeItem.onclick = () => showRecipeDetails(id)
+		const recipeItem = createElement("div", {
+			className: "recipe-item",
+			innerHTML: `
+				<img src="${image}" alt="${title}">
+				<h2>${title}</h2>
+				<p><strong>Prep Time:</strong> ${prepTime} mins | <strong>Difficulty:</strong> ${difficulty}</p>
+			`,
+			onclick: () => showRecipeDetails(id)
+		})
 		recipeList.appendChild(recipeItem)
 	})
 }
 
 const showRecipeDetails = async id => {
-
 	const {title, image, instructions, ingredients, prepTime, difficulty} = await getRecipe(id)
 
 	modalElements.title.textContent = title
@@ -48,20 +38,19 @@ const showRecipeDetails = async id => {
 	const ingredientsList = document.getElementById("modalIngredients")
 	ingredientsList.innerHTML = ''
 	ingredients.forEach(ingredient => {
-		const li = document.createElement('li')
+		const li = createElement('li')
 		li.textContent = ingredient
 		ingredientsList.appendChild(li)
 	})
 
-	modal.style.display = 'flex'
+	showModal(modal)
 }
 
-closeButton.onclick = () => modal.style.display = 'none'
+closeButton.onclick = () => hideModal(modal)
 
 window.onclick = event => {
-	if (event.target === modal) modal.style.display = 'none'
+	if (event.target === modal) hideModal(modal)
 }
-
 
 ;(async () => {
 	const recipes = await getRecipes()
