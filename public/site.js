@@ -13,11 +13,17 @@ const modalElements = {
 
 const getRecipes = async () => {
 	const response = await fetch('/api/v1/')
+	if (!response.ok) {
+		throw new Error(`Failed to fetch recipes: ${response.status} ${response.statusText}`)
+	}
 	return await response.json()
 }
 
 const getRecipe = async id => {
 	const response = await fetch(`/api/v1/recipe/${id}`)
+	if (!response.ok) {
+		throw new Error(`Failed to fetch recipe ${id}: ${response.status} ${response.statusText}`)
+	}
 	return await response.json()
 }
 
@@ -36,24 +42,36 @@ const showRecipeList = recipes => {
 }
 
 const showRecipeDetails = async id => {
+	try {
+		const recipe = await getRecipe(id)
 
-	const {title, image, instructions, ingredients, prepTime, difficulty} = await getRecipe(id)
+		if (!recipe) {
+			console.error(`Recipe with id ${id} not found`)
+			return
+		}
 
-	modalElements.title.textContent = title
-	modalElements.prepTime.textContent = `${prepTime} mins`
-	modalElements.difficulty.textContent = difficulty
-	modalElements.instructions.textContent = instructions
-	modalElements.image.src = image
+		const {title, image, instructions, ingredients, prepTime, difficulty} = recipe
 
-	const ingredientsList = document.getElementById("modalIngredients")
-	ingredientsList.innerHTML = ''
-	ingredients.forEach(ingredient => {
-		const li = document.createElement('li')
-		li.textContent = ingredient
-		ingredientsList.appendChild(li)
-	})
+		modalElements.title.textContent = title
+		modalElements.prepTime.textContent = `${prepTime} mins`
+		modalElements.difficulty.textContent = difficulty
+		modalElements.instructions.textContent = instructions
+		modalElements.image.src = image
 
-	modal.style.display = 'flex'
+		const ingredientsList = document.getElementById("modalIngredients")
+		ingredientsList.innerHTML = ''
+		if (Array.isArray(ingredients)) {
+			ingredients.forEach(ingredient => {
+				const li = document.createElement('li')
+				li.textContent = ingredient
+				ingredientsList.appendChild(li)
+			})
+		}
+
+		modal.style.display = 'flex'
+	} catch (err) {
+		console.error('Error loading recipe details:', err)
+	}
 }
 
 closeButton.onclick = () => modal.style.display = 'none'
@@ -64,6 +82,11 @@ window.onclick = event => {
 
 
 ;(async () => {
-	const recipes = await getRecipes()
-	showRecipeList(recipes)
+	try {
+		const recipes = await getRecipes()
+		showRecipeList(recipes)
+	} catch (err) {
+		console.error('Error loading recipes:', err)
+		recipeList.innerHTML = '<p>Failed to load recipes. Please try again later.</p>'
+	}
 })()
